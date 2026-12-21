@@ -1,0 +1,926 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RCVision. Eventos de pasada, versión mayor 1",
+  "type": "object",
+  "required": [
+    "schema",
+    "type",
+    "event_id",
+    "session_id",
+    "heat_id",
+    "run_id",
+    "producer_id",
+    "seq",
+    "t_us",
+    "revision",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "heat_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "producer_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "t_us": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "Observation": {
+      "type": "object",
+      "required": [
+        "camera_id",
+        "generation",
+        "frame_id",
+        "local_id",
+        "clock_error_us",
+        "clock_source",
+        "calibration_id",
+        "points"
+      ],
+      "properties": {
+        "camera_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frame_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "local_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clock_error_us": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clock_source": {
+          "enum": [
+            "capture",
+            "corrected",
+            "arrival"
+          ]
+        },
+        "calibration_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "px",
+              "confidence",
+              "visible"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "px": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "TrackSample": {
+      "type": "object",
+      "required": [
+        "track_id",
+        "front_m",
+        "center_m",
+        "rear_m",
+        "speed_mps",
+        "heading_deg",
+        "drift_deg",
+        "error_m",
+        "state",
+        "observations"
+      ],
+      "properties": {
+        "track_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "front_m": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "center_m": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rear_m": {
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "speed_mps": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heading_deg": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -180,
+              "exclusiveMaximum": 180
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "drift_deg": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -180,
+              "exclusiveMaximum": 180
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "observed",
+            "predicted",
+            "ambiguous"
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "observations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "center_m": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ZoneEvent": {
+      "type": "object",
+      "required": [
+        "track_id",
+        "zone_id",
+        "kind",
+        "start_us",
+        "end_us",
+        "value",
+        "unit",
+        "error",
+        "confidence",
+        "decision",
+        "points",
+        "evidence",
+        "rules_id"
+      ],
+      "properties": {
+        "track_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_us": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_us": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "decision": {
+          "enum": [
+            "valid",
+            "miss",
+            "review"
+          ]
+        },
+        "points": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "rules_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "review"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "points": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "valid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "points": {
+                "type": "number",
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "miss"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "points": {
+                "type": "number",
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Score": {
+      "type": "object",
+      "required": [
+        "track_id",
+        "rules_id",
+        "layout_id",
+        "model_id",
+        "status",
+        "line",
+        "angle",
+        "style",
+        "penalty",
+        "total",
+        "reasons",
+        "evidence"
+      ],
+      "properties": {
+        "track_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rules_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layout_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "live",
+            "confirmed",
+            "review",
+            "invalid"
+          ]
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "angle": {
+          "type": "number",
+          "minimum": 0
+        },
+        "style": {
+          "type": "number",
+          "minimum": 0
+        },
+        "penalty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "total": {
+                "type": "number",
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "review"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "total": {
+                "type": "null"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "invalid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "MediaSegment": {
+      "type": "object",
+      "required": [
+        "segment_id",
+        "camera_id",
+        "start_us",
+        "end_us",
+        "pts0",
+        "timescale",
+        "projection",
+        "resource_id",
+        "integrity",
+        "bytes"
+      ],
+      "properties": {
+        "segment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "camera_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_us": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_us": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pts0": {
+          "type": "integer"
+        },
+        "timescale": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "projection": {
+          "enum": [
+            "rectilinear",
+            "fisheye",
+            "equirectangular",
+            "dual_fisheye"
+          ]
+        },
+        "resource_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "integrity": {
+          "enum": [
+            "verified",
+            "pending",
+            "missing"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "integrity": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "resource_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "integrity": {
+                "const": "missing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "resource_id": {
+                "type": "null"
+              },
+              "bytes": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "IdentityLink": {
+      "type": "object",
+      "required": [
+        "link_id",
+        "track_id",
+        "vehicle_id",
+        "driver_id",
+        "start_us",
+        "end_us",
+        "method",
+        "status",
+        "confidence",
+        "actor_id",
+        "reason"
+      ],
+      "properties": {
+        "link_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "track_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vehicle_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "driver_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start_us": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_us": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "method": {
+          "enum": [
+            "manual",
+            "bib",
+            "appearance",
+            "start_order"
+          ]
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "confirmed",
+            "revoked"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "vehicle_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "driver_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "Observation"
+        },
+        "payload": {
+          "$ref": "#/$defs/Observation"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "TrackSample"
+        },
+        "payload": {
+          "$ref": "#/$defs/TrackSample"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "ZoneEvent"
+        },
+        "payload": {
+          "$ref": "#/$defs/ZoneEvent"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "Score"
+        },
+        "payload": {
+          "$ref": "#/$defs/Score"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "MediaSegment"
+        },
+        "payload": {
+          "$ref": "#/$defs/MediaSegment"
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "IdentityLink"
+        },
+        "payload": {
+          "$ref": "#/$defs/IdentityLink"
+        }
+      }
+    }
+  ]
+}
